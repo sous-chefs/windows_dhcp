@@ -33,7 +33,7 @@ jobs:
           globs: "**/*.md"
 
   windows-resources:
-    runs-on: windows-2022
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@v7
       - uses: sous-chefs/.github/.github/actions/install-workstation@v9.0.5
