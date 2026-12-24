@@ -1,0 +1,41 @@
+---
+name: ci
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: sous-chefs/.github/.github/actions/install-workstation@v9.0.4
+      - name: Lint cookbook Ruby and check new specs
+        run: |
+          cinc exec cookstyle --lint metadata.rb recipes providers resources
+          cinc exec cookstyle spec/dhcp_spec.rb
+      - name: Check YAML
+        uses: actionshub/yamllint@main
+      - name: Check workflows
+        uses: raven-actions/actionlint@v2
+      - name: Check Markdown
+        uses: DavidAnson/markdownlint-cli2-action@v25
+        with:
+          globs: "**/*.md"
+
+  windows-resources:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+      - uses: sous-chefs/.github/.github/actions/install-workstation@v9.0.4
+      - name: Test DHCP resources and parse generated PowerShell
+        run: cinc exec rspec spec/dhcp_spec.rb
